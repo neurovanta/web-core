@@ -75,7 +75,7 @@ function SlideCard({
       <div className="hidden sm:block">{!isLast && <SlideDivider />}</div>
 
       <div className="flex flex-col justify-between h-full">
-        <div className="mb-[30px] sm:mb-0">
+        <div className="mb-[30px]">
           <Image
             src={slide.icon}
             alt="icon"
@@ -85,7 +85,21 @@ function SlideCard({
           />
         </div>
 
-        <div>
+        {/* Both children share one grid cell. The invisible copy is always laid out in its
+            expanded state, so every card reserves its open height up front; Swiper stretches
+            all slides to the tallest one, so hovering never changes the section height. */}
+        <div className="grid">
+          <div
+            aria-hidden
+            className="invisible col-start-1 row-start-1 pointer-events-none"
+          >
+            <p className="text-subHeading tracking-[-0.03em] mb-[10px] sm:mb-30">
+              {slide.title}
+            </p>
+            <p className="text-19 leading-[1.4210]">{slide.description}</p>
+          </div>
+
+          <div className="col-start-1 row-start-1 self-end">
           {/* Title — slides up slightly on activate, no remount */}
           <motion.p
             transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
@@ -112,6 +126,7 @@ function SlideCard({
                 {slide.description}
               </motion.p>
             </div>
+          </div>
           </div>
         </div>
       </div>
