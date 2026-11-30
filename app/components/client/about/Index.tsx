@@ -11,7 +11,7 @@ import { AboutType } from "@/app/types/about";
 const Index = ({ data }: { data: AboutType }) => {
   return (
     <>
-      {isShown(data.bannerSection) && <InnerBanner data={data.bannerSection} />}
+      {isShown(data.bannerSection) && <InnerBanner data={data.bannerSection} maxWTitle="max-w-[85ch]" />}
       {isShown(data.firstSection) && (
         <SectionHeader
           data={data.firstSection}
