@@ -10,7 +10,7 @@ const Index = ({ data }: { data: IndividualIndustry }) => {
   return (
     <>
       {!data.bannerSection?.isHidden && (
-        <InnerBanner data={data.bannerSection} maxWTitle="max-w-[62ch]" />
+        <InnerBanner data={data.bannerSection} maxWTitle="max-w-[110ch] text-balance" />
       )}
       {!data.firstSection?.isHidden && (
         <DescImageIntro data={data.firstSection} />
