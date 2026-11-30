@@ -40,14 +40,20 @@ export function SectionDescription({
     if (!el) return;
     ensureStyles();
 
-    // Step 1 — render words as plain inline spans to let browser do layout
+    // Step 1 — render words as plain inline spans to let browser do layout.
+    // Words are also split after hyphens/dashes/slashes: the browser can wrap
+    // there, and a span that wraps mid-word would be measured as sitting
+    // wholly on its first line, overflowing that line when rebuilt.
     el.innerHTML = "";
-    text.split(/(\s+)/).forEach((word, i, arr) => {
-      const s = document.createElement("span");
-      s.style.display = "inline";
-      s.textContent = word + (i < arr.length - 1 ? " " : "");
-      el.appendChild(s);
-    });
+    text
+      .split(/(\s+)/)
+      .flatMap((t) => (/\s/.test(t) ? [t] : t.split(/(?<=[-‐–—/])/)))
+      .forEach((token) => {
+        const s = document.createElement("span");
+        s.style.display = "inline";
+        s.textContent = token;
+        el.appendChild(s);
+      });
 
     // Step 2 — measure after two rAFs (layout is stable)
     let observer: IntersectionObserver;
