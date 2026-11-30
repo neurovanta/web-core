@@ -194,19 +194,7 @@ export default function TabsImage({ data }: TabsImageProps) {
                                     : "text-secondary hover:text-secondary/80"
                                 }`}
                               >
-                                {/* An invisible bold copy reserves the bold width, so selecting a
-                                    tab never widens the column and resizes the image beside it. */}
-                                <span className="grid">
-                                  <span
-                                    aria-hidden
-                                    className="col-start-1 row-start-1 invisible font-semibold"
-                                  >
-                                    {tab.title}
-                                  </span>
-                                  <span className="col-start-1 row-start-1">
-                                    {tab.title}
-                                  </span>
-                                </span>
+                                {tab.title}
                               </span>
                             </div>
 
@@ -223,7 +211,7 @@ export default function TabsImage({ data }: TabsImageProps) {
 
           {/* Right Side — desktop image */}
           <ImageWipe
-            className="hidden lg:block relative w-full lg:flex-1 lg:min-w-0 aspect-4/3 lg:aspect-auto lg:h-[420px] xl:h-[480px] 3xl:h-[578px] overflow-hidden"
+            className="hidden lg:block relative w-full lg:flex-1 aspect-4/3 lg:aspect-auto lg:h-[420px] xl:h-[480px] 3xl:h-[578px] overflow-hidden"
             tabs={tabs}
             activeIndex={activeIndex}
           />
