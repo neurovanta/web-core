@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans } from "next/font/google";
 import "../globals.css";
 import { LenisProvider } from "../components/client/layout/LenisProvider";
@@ -22,11 +23,13 @@ export const metadata: Metadata = {
   description: "Neuro Vanta",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Render per request so Next can stamp the CSP nonce (set in proxy.ts) on its scripts.
+  await headers();
   return (
     <html style={{ overflow: "hidden" }} lang="en" className={`${dmSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
