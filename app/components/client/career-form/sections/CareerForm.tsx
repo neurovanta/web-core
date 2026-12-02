@@ -66,7 +66,8 @@ export default function CareersForm({
   }, []);
 
 const onSubmit = async (data: CareerEnquiryFormValues) => {
-  if (!recaptchaRef.current?.getValue()) {
+  const recaptchaToken = recaptchaRef.current?.getValue();
+  if (!recaptchaToken) {
     toast.error("Please complete the captcha verification");
     return;
   }
@@ -83,6 +84,7 @@ const onSubmit = async (data: CareerEnquiryFormValues) => {
 
     const file = fileInputRef.current?.files?.[0];
     if (file) formData.append("attachment", file);
+    formData.append("recaptchaToken", recaptchaToken);
 
     const result = await sendCareerEnquiryAction(formData);
     if (!result?.success) {
@@ -95,6 +97,8 @@ const onSubmit = async (data: CareerEnquiryFormValues) => {
   } catch (err) {
     toast.error("Something went wrong. Please try again.");
   } finally {
+    // tokens are single-use: always reset so a retry gets a fresh one
+    recaptchaRef.current?.reset();
     setIsSubmitting(false);
   }
 };

@@ -10,9 +10,15 @@ import connectDB from "../../mongodb";
 import { getToEmail } from "@/lib/services/getToMail.service";
 import { uploadToDropbox } from "@/lib/connectDropbox";
 import { slugify } from "@/lib/slug";
+import { verifyRecaptcha, CAPTCHA_FAILED_MESSAGE } from "@/lib/recaptcha";
 
 export async function sendCareerEnquiryAction(formData: FormData) {
   try {
+    // verify before touching Dropbox / DB so bots can't upload files or create records
+    if (!(await verifyRecaptcha(formData.get("recaptchaToken")))) {
+      return { success: false, message: CAPTCHA_FAILED_MESSAGE };
+    }
+
     const firstName = formData.get("firstName") as string;
     const lastName = formData.get("lastName") as string;
     const email = formData.get("email") as string;
