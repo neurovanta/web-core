@@ -1,19 +1,15 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
+// Pages get CSP and security headers per request in proxy.ts; API responses get these.
+const apiSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
-  },
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/api/:path*", headers: apiSecurityHeaders }];
   },
   images: {
     dangerouslyAllowSVG: true,

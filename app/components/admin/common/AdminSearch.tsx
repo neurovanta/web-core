@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import {
   Briefcase,
   CornerDownLeft,
@@ -25,9 +26,9 @@ const TYPE_ICON: Record<SearchItemType, LucideIcon> = {
   Industry: Factory,
 };
 
-// Sidebar trigger + ⌘K / Ctrl+K command palette for jumping to any admin page or CMS item.
+// Header trigger + ⌘K / Ctrl+K command palette for jumping to any admin page or CMS item.
 // Uses the same lazy Fuse search as the website header, against the admin-only index.
-export default function AdminSearch({ collapsed }: { collapsed: boolean }) {
+export default function AdminSearch({ className }: { className?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -122,22 +123,20 @@ export default function AdminSearch({ collapsed }: { collapsed: boolean }) {
         title={`Search (${isMac ? "⌘" : "Ctrl+"}K)`}
         aria-label="Search the CMS"
         className={cn(
-          "group mt-2 flex w-full items-center gap-2 rounded-xl border border-white/10 bg-black/20 py-2 text-[13px] text-white/55 transition-all hover:border-[#BFA373]/60 hover:bg-white/[0.06] hover:text-white cursor-pointer",
-          collapsed ? "justify-center px-0" : "px-3",
+          "group flex h-10 cursor-pointer items-center gap-2.5 rounded-full border border-border-color/70 bg-[#F7F5F2] px-4 text-[13px] text-secondary/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-secondary/30 hover:bg-white hover:text-secondary/80 hover:shadow-[0_4px_14px_-8px_rgba(81,70,62,0.35)]",
+          className,
         )}
       >
-        <Search className="h-3.5 w-3.5 shrink-0" />
-        {!collapsed && (
-          <>
-            <span className="flex-1 text-left">Search…</span>
-            <kbd className="rounded-md border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-sans text-[10.5px] text-white/60">
-              {isMac ? "⌘K" : "Ctrl K"}
-            </kbd>
-          </>
-        )}
+        <Search className="h-4 w-4 shrink-0" />
+        <span className="flex-1 truncate text-left">Search pages, industries, solutions…</span>
+        <kbd className="shrink-0 rounded-md border border-border-color/70 bg-white px-1.5 py-0.5 font-sans text-[10.5px] text-secondary/55">
+          {isMac ? "⌘K" : "Ctrl K"}
+        </kbd>
       </button>
 
-      {open && (
+      {/* portalled to <body>: the header's backdrop-blur would otherwise trap this fixed overlay */}
+      {open &&
+        createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-start justify-center bg-[#1c1714]/45 px-4 pt-[12vh] backdrop-blur-sm"
           onMouseDown={(e) => e.target === e.currentTarget && closePalette()}
@@ -254,8 +253,9 @@ export default function AdminSearch({ collapsed }: { collapsed: boolean }) {
               <span>Esc to close</span>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

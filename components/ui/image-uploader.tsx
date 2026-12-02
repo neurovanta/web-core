@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Upload, X, Loader2, Moon, Sun } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
@@ -17,13 +17,19 @@ interface ImageUploaderProps {
   contain?: boolean;
   multiple?: boolean;
   recommendedDimension?: string;
+  // logo/icon preview background: "light" (colour/dark marks) or "dark" (white marks); defaults to dark for isLogo, light otherwise
+  previewBg?: "dark" | "light";
 }
 
-export function ImageUploader({ value, onChange, className, deleteAfterUpload = false, isLogo = false, contain = false, multiple = false, recommendedDimension}: ImageUploaderProps) {
+export function ImageUploader({ value, onChange, className, deleteAfterUpload = false, isLogo = false, contain = false, multiple = false, recommendedDimension, previewBg}: ImageUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [localImageUrl, setLocalImageUrl] = useState<string | null>(null);
   const [isUploadComplete, setIsUploadComplete] = useState(false);
+  // logo/icon preview background: follows previewBg until the corner button flips it
+  const [previewOverride, setPreviewOverride] = useState<boolean | null>(null);
+  const lightPreview = previewOverride ?? (previewBg ? previewBg === "light" : !isLogo);
+  const showBgToggle = isLogo || contain;
 
   useEffect(() => {
     setIsUploadComplete(!!value);
@@ -136,8 +142,31 @@ export function ImageUploader({ value, onChange, className, deleteAfterUpload = 
   return (
     <div className={cn("space-y-4 w-full", className)}>
       {displayUrl && isUploadComplete ? (
-        <div className={`relative w-full max-w-[300px] aspect-[4/3] overflow-hidden rounded-lg border border-black/20 ${isLogo ? "max-w-[100px] h-[100px] bg-black" : "max-w-[300px]"}`}>
-          <Image src={value ? value : displayUrl} alt="Uploaded image" className={isLogo ? "object-contain p-2 bg-black" : contain ? "object-contain p-6" : "object-cover"} fill />
+        <div
+          className={cn(
+            "relative w-full aspect-[4/3] overflow-hidden rounded-lg border border-black/20",
+            isLogo ? "max-w-[100px] h-[100px]" : "max-w-[300px]",
+            showBgToggle &&
+              cn(
+                "bg-[length:16px_16px] bg-[position:0_0,8px_8px] transition-colors",
+                lightPreview
+                  ? "[background-color:#fff] [background-image:linear-gradient(45deg,#ececec_25%,transparent_25%,transparent_75%,#ececec_75%),linear-gradient(45deg,#ececec_25%,transparent_25%,transparent_75%,#ececec_75%)]"
+                  : "border-black/40 [background-color:#1a1a1a] [background-image:linear-gradient(45deg,#262626_25%,transparent_25%,transparent_75%,#262626_75%),linear-gradient(45deg,#262626_25%,transparent_25%,transparent_75%,#262626_75%)]",
+              ),
+          )}
+        >
+          <Image src={value ? value : displayUrl} alt="Uploaded image" className={isLogo ? "object-contain p-2" : contain ? "object-contain p-6" : "object-cover"} fill />
+          {showBgToggle && (
+            <button
+              type="button"
+              onClick={() => setPreviewOverride(!lightPreview)}
+              aria-label={lightPreview ? "Preview on dark background" : "Preview on light background"}
+              title={lightPreview ? "Dark background" : "Light background"}
+              className="absolute bottom-2 left-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-secondary/70 shadow-md ring-1 ring-black/10 transition-colors hover:bg-secondary hover:text-white"
+            >
+              {lightPreview ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
+          )}
           <Button
             type="button"
             variant="destructive"
