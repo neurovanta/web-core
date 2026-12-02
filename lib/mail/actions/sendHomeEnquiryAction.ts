@@ -9,9 +9,17 @@ import { HomeEnquiryFormValues } from "../../validations/homeEnquirySchema";
 import ContactEnquiry from "@/app/models/HomeEnquiry";
 import { getToEmail } from "../../services/getToMail.service";
 import connectDB from "../../mongodb";
+import { verifyRecaptcha, CAPTCHA_FAILED_MESSAGE } from "@/lib/recaptcha";
 
-export async function sendHomeEnquiryAction(data: HomeEnquiryFormValues) {
+export async function sendHomeEnquiryAction(
+  data: HomeEnquiryFormValues,
+  recaptchaToken: string
+) {
   try {
+    if (!(await verifyRecaptcha(recaptchaToken))) {
+      return { success: false, message: CAPTCHA_FAILED_MESSAGE };
+    }
+
     // Optional: basic validation safety
     if (!data.email || !data.firstName) {
       return { success: false, message: "Missing required fields" };

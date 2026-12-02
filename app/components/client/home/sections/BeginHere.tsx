@@ -73,23 +73,25 @@ export default function BeginHerePage({
   const watchedValues = watch();
 
   const onSubmit = async (data: HomeEnquiryFormValues) => {
-    if (!recaptchaRef.current?.getValue()) {
+    const recaptchaToken = recaptchaRef.current?.getValue();
+    if (!recaptchaToken) {
       toast.error("Please complete the captcha verification");
       return;
     }
     setIsSubmitting(true);
     try {
-      const result = await sendHomeEnquiryAction(data);
+      const result = await sendHomeEnquiryAction(data, recaptchaToken);
       if (!result?.success) {
         toast.error(result?.message || "Something went wrong. Please try again.");
         return; // keep the form filled so the visitor can retry
       }
       toast.success("Enquiry sent successfully!");
       reset();
-      recaptchaRef.current?.reset();
     } catch (err) {
       toast.error("Something went wrong. Please try again.");
     } finally {
+      // tokens are single-use: always reset so a retry gets a fresh one
+      recaptchaRef.current?.reset();
       setIsSubmitting(false);
     }
   };

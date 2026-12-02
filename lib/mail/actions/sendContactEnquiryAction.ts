@@ -9,9 +9,17 @@ import { ContactEnquiryFormValues } from "../../validations/contactEnquirySchema
 import ContactEnquiry from "@/app/models/ContactEnquiry";
 import { getToEmail } from "../../services/getToMail.service";
 import connectDB from "../../mongodb";
+import { verifyRecaptcha, CAPTCHA_FAILED_MESSAGE } from "@/lib/recaptcha";
 
-export async function sendContactEnquiryAction(data: ContactEnquiryFormValues) {
+export async function sendContactEnquiryAction(
+  data: ContactEnquiryFormValues,
+  recaptchaToken: string
+) {
   try {
+    if (!(await verifyRecaptcha(recaptchaToken))) {
+      return { success: false, message: CAPTCHA_FAILED_MESSAGE };
+    }
+
     if (!data.email || !data.name) {
       return { success: false, message: "Missing required fields" };
     }
