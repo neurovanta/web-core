@@ -6,6 +6,7 @@ import {
   useAdminPageTitle,
   useAdminVisitLink,
 } from "@/app/components/admin/common/AdminVisitLink";
+import AdminSearch from "@/app/components/admin/common/AdminSearch";
 import {
   ArrowUpRight,
   Briefcase,
@@ -85,8 +86,8 @@ const getCrumbs = (segments: string[]): string[] => {
   return crumbs;
 };
 
-// Top bar of every admin page: section icon, breadcrumb, page title and a
-// "View on website" link. Page save buttons sit on the right of this bar.
+// Top bar of every admin page: section icon, breadcrumb, page title, a
+// "View on website" link and the CMS search. Page save buttons sit on the right of this bar.
 const AdminPageHeader = () => {
   const pathname = usePathname() ?? "";
   const pageVisitHref = useAdminVisitLink();
@@ -199,6 +200,9 @@ const AdminPageHeader = () => {
           </div>
         </div>
       </div>
+
+      {/* CMS search (⌘K), centred between the title and the page actions */}
+      <AdminSearch className="absolute left-1/2 top-1/2 hidden w-[clamp(220px,24vw,360px)] -translate-x-1/2 -translate-y-1/2 lg:flex" />
     </header>
   );
 };
