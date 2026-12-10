@@ -58,7 +58,7 @@ const IndustryCard = ({
   <motion.div
     animate={{ width: isActive ? EXPANDED_W : COLLAPSED_W }}
     transition={{ duration: 1, ease: [0.32, 0.72, 0, 1] }}
-    className="relative shrink-0 cursor-pointer overflow-hidden"
+    className="relative shrink-0 overflow-hidden"
     style={{ height: CARD_HEIGHT }}
     onMouseEnter={onActivate}
     onClick={onActivate}
